@@ -1,0 +1,1 @@
+- 2026-11-18 | Claude | Project planning, git setup guidance, repo structure | No code generated yet
