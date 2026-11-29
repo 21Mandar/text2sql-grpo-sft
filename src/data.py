@@ -8,6 +8,9 @@ Split BIRD train so no database appears in both halves::
     python -m src.data split --data "$TRAIN_JSON" --db-root "$TRAIN_DB" \
         --out-dir data/splits --val-fraction 0.1 --seed 42
 
+Add ``--skip-db-check`` (and drop ``--db-root``) to split from the JSON alone
+when the databases are not on this machine; the result is identical.
+
 This writes ``train.json`` and ``val.json`` in the original BIRD format (so
 ``src.evaluate`` and both trainers read them unchanged) plus ``split.json``
 listing the validation databases. ``data/`` is git-ignored, so copy
@@ -87,15 +90,20 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     split = sub.add_parser("split")
     split.add_argument("--data", required=True, help="BIRD train.json")
-    split.add_argument("--db-root", required=True, help="Directory of <db_id>/<db_id>.sqlite")
+    split.add_argument("--db-root", help="Directory of <db_id>/<db_id>.sqlite")
     split.add_argument("--out-dir", type=Path, required=True)
     split.add_argument("--val-fraction", type=float, default=0.1)
     split.add_argument("--seed", type=int, default=42)
+    split.add_argument("--skip-db-check", action="store_true",
+                       help="Split from the JSON alone, without the databases on disk")
     args = parser.parse_args()
+    if not args.skip_db_check and not args.db_root:
+        parser.error("--db-root is required unless --skip-db-check is set")
 
     examples = load_examples(args.data)
-    for db_id in sorted({item["db_id"] for item in examples}):
-        resolve_db_path(args.db_root, db_id)  # fail early if a database is missing
+    if not args.skip_db_check:
+        for db_id in sorted({item["db_id"] for item in examples}):
+            resolve_db_path(args.db_root, db_id)  # fail early if a database is missing
     train, val, val_dbs = split_by_database(examples, args.val_fraction, args.seed)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     for name, rows in (("train.json", train), ("val.json", val)):

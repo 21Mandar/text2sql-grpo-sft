@@ -98,6 +98,12 @@ class SFTPipelineTest(unittest.TestCase):
         summary = json.loads((out / "split.json").read_text())
         self.assertEqual(summary["train_examples"] + summary["val_examples"], 3)
         self.assertEqual(len(summary["val_databases"]), 1)
+        no_db = self.root / "splits-no-db"
+        subprocess.run([sys.executable, "-m", "src.data", "split", "--data", str(self.data),
+                        "--out-dir", str(no_db), "--val-fraction", "0.3", "--skip-db-check"],
+                       check=True, capture_output=True)
+        for name in ("train.json", "val.json"):
+            self.assertEqual((no_db / name).read_text(), (out / name).read_text())
         rows = load_records(self.data, self.root)
         self.assertEqual(set(rows[0]), {"question", "evidence", "SQL", "db_id", "db_path"})
         self.assertEqual(rows[0]["db_path"], str(self.school.resolve()))
