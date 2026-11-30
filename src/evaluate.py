@@ -7,6 +7,7 @@ from pathlib import Path
 
 from src.grpo_data import extract_sql, records
 from src.execute import check_sql, execute_query
+from src.prompts import SCHEMA_FORMATS
 
 BASE = "Qwen/Qwen2.5-Coder-3B"
 
@@ -79,8 +80,11 @@ def main():
     parser.add_argument("--limit", type=int)
     parser.add_argument("--timeout", type=float, default=5)
     parser.add_argument("--no-evidence", action="store_true")
+    parser.add_argument("--schema-format", choices=SCHEMA_FORMATS, default="ddl",
+                        help="Must match the format the adapter was trained with")
     args = parser.parse_args()
-    examples = list(records(args.data, args.db_root, not args.no_evidence))[:args.limit]
+    examples = list(records(args.data, args.db_root, not args.no_evidence,
+                            args.schema_format))[:args.limit]
     ids = {row["id"] for row in examples}
     if not examples or len(ids) != len(examples):
         parser.error("Expected a nonempty dataset with unique IDs")

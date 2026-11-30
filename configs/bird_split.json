@@ -1,0 +1,17 @@
+{
+  "source": "data/bird/train/train.json",
+  "seed": 42,
+  "val_fraction": 0.1,
+  "train_examples": 8413,
+  "val_examples": 1015,
+  "train_databases": 62,
+  "val_databases": [
+    "books",
+    "computer_student",
+    "food_inspection",
+    "law_episode",
+    "movie_3",
+    "sales",
+    "superstore"
+  ]
+}
