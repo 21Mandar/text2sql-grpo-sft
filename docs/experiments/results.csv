@@ -1,0 +1,9 @@
+benchmark,model,correct,gradable,total_dev,excluded,accuracy_percent,gain_vs_base_pp
+BIRD dev,Untuned Qwen,415,1504,1534,30,27.59,0.00
+BIRD dev,SFT with QLoRA,751,1504,1534,30,49.93,22.34
+BIRD dev,Binary GRPO,444,1504,1534,30,29.52,1.93
+BIRD dev,Shaped GRPO,430,1504,1534,30,28.59,1.00
+Spider dev,Untuned Qwen,654,1032,1034,2,63.37,0.00
+Spider dev,SFT with QLoRA,700,1032,1034,2,67.83,4.46
+Spider dev,Binary GRPO,649,1032,1034,2,62.89,-0.48
+Spider dev,Shaped GRPO,652,1032,1034,2,63.18,-0.19
